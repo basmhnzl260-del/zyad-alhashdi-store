@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0d14">
 <title>ALHASHDI STORE GEMS — متجر الخدمات الرقمية</title>
+
+<!-- تحسينات السرعة: الاتصال المبكر بالخوادم -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 
-<!-- مكتبات Firebase (النسخة المتوافقة لتعمل بدون خادم) -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<!-- تحسينات السرعة: تأجيل تحميل Firebase حتى تظهر الصفحة -->
+<script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
 <style>
 :root{--bg-1:#09090d;--bg-2:#12121a;--card:rgba(24,24,34,.82);--card-hover:rgba(34,34,48,.96);--border:rgba(255,255,255,.09);--border-2:rgba(255,255,255,.14);--accent:#e11d2a;--accent-2:#ff4d58;--gold:#f5c451;--text:#f8f8fc;--text-2:#dcdcea;--muted:#a4a4b8;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--info:#3b82f6;--glow:0 12px 34px rgba(225,29,42,.22);--shadow:0 16px 40px rgba(0,0,0,.4);--input-bg:rgba(10,10,16,.85)}
@@ -634,10 +637,9 @@ select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml;u
 
 <script>
 /* =====================================================================
-   ALHASHDI STORE GEMS — v4.0 (Firebase Integrated)
+   ALHASHDI STORE GEMS — v4.1 (Firebase Integrated & Speed Optimized)
    ===================================================================== */
 
-// تهيئة Firebase باستخدام مفاتيحك
 const firebaseConfig = {
   apiKey: "AIzaSyBKA6xGANcqj03GY8vD2A2Kcr4SfNbsF00",
   authDomain: "alhashdistoregems.firebaseapp.com",
@@ -651,14 +653,18 @@ const firebaseConfig = {
 let db = null;
 let isFirebaseReady = false;
 
-try {
-    firebase.initializeApp(firebaseConfig);
-    db = firebase.firestore();
-    isFirebaseReady = true;
-    console.log("Firebase initialized successfully.");
-} catch(e) {
-    console.error("Firebase init error:", e);
-}
+// تهيئة Firebase (تأتي جاهزة بفضل defer)
+window.addEventListener('DOMContentLoaded', () => {
+    try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        isFirebaseReady = true;
+        console.log("Firebase initialized successfully.");
+    } catch(e) {
+        console.error("Firebase init error:", e);
+    }
+    init(); // بدء تشغيل الموقع
+});
 
 /* ============ CONFIG ============ */
 const WA="967775776642", DEFAULT_PIN="2468";
@@ -671,7 +677,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmtDate=iso=>{try{return new Date(iso).toLocaleString('ar-YE',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}};
 
 let state={currentSection:'home',lastOrder:null,currentStar:5,currentDiscount:null,currency:DB.get(K_CUR,'YER'),accFilter:'all',currentAccount:null};
-let liveOrders = []; // سيتم تحديثها لحظياً من Firebase
+let liveOrders = []; 
 
 let _tt;
 function toast(msg,type='success'){const t=$('toast');if(!t)return;t.textContent=msg;t.className='toast on'+(type!=='success'?' '+type:'');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('on'),2200);}
@@ -684,7 +690,7 @@ function updateThemeBtn(t){const b=$('themeBtn');if(b)b.textContent=t==='light'?
 
 let deferredPrompt=null;
 function initPWA(){
-  const manifest={name:'ALHASHDI STORE GEMS',short_name:'ALHASHDI',description:'متجر الخدمات الرقمية',start_url:'./',display:'standalone',background_color:'#09090d',theme_color:'#e11d2a',dir:'rtl',lang:'ar',icons:[{src:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e11d2a"/><stop offset="1" stop-color="#f5c451"/></linearGradient></defs><rect width="512" height="512" rx="96" fill="url(#g)"/><text x="256" y="345" font-family="Arial" font-size="300" font-weight="900" fill="#fff" text-anchor="middle">H</text></svg>'),sizes:'192x192',type:'image/svg+xml',purpose:'any maskable'},{src:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e11d2a"/><stop offset="1" stop-color="#f5c451"/></linearGradient></defs><rect width="512" height="512" rx="96" fill="url(#g)"/><text x="256" y="345" font-family="Arial" font-size="300" font-weight="900" fill="#fff" text-anchor="middle">H</text></svg>'),sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}]};
+  const manifest={name:'ALHASHDI STORE GEMS',short_name:'ALHASHDI',description:'متجر الخدمات الرقمية',start_url:'./',display:'standalone',background_color:'#09090d',theme_color:'#e11d2a',dir:'rtl',lang:'ar',icons:[{src:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e11d2a"/><stop offset="1" stop-color="#f5c451"/></linearGradient></defs><rect width="512" height="512" rx="96" fill="url(#g)"/><text x="256" y="345" font-family="Arial" font-size="300" font-weight="900" fill="#fff" text-anchor="middle">H</text></svg>'),sizes:'192x192',type:'image/svg+xml',purpose:'any maskable'}]};
   const link=document.createElement('link');link.rel='manifest';link.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(manifest));document.head.appendChild(link);
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=$('installBtn');if(b)b.hidden=false;});
   const ib=$('installBtn');if(ib){ib.onclick=async()=>{if(!deferredPrompt){toast('التثبيت غير متاح حالياً','info');return}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;ib.hidden=true;};}
@@ -1105,7 +1111,7 @@ function initFirebaseRealtime() {
 /* ============ INIT ============ */
 function init(){
   initTheme();initPWA();seedReviews();seedAccounts();
-  initFirebaseRealtime(); // بدء المزامنة اللحظية
+  initFirebaseRealtime(); 
   
   renderPublicReviews();renderAccounts();renderPkgGrid();
   setStar(5);updateStats();loadPricesIntoTab();checkSession();initFAB();
@@ -1114,7 +1120,6 @@ function init(){
   const h=location.hash?location.hash.slice(1):'home';
   show($(h)?h:'home',false);
 }
-document.addEventListener('DOMContentLoaded',init);
 </script>
 </body>
-</html>
+                              </html>
